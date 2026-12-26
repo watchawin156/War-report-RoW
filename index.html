@@ -859,7 +859,7 @@ const CC_JOBS = new Set(['High Wizard', 'Scholar', 'Clown', 'Gypsy']);
 
 const STAGES = [
   { id: 'r64', name: 'รอบ 64 ทีม', sub: 'แมตช์ปัจจุบันทั้งหมด' },
-  { id: 'r16', name: 'รอบ 16 ทีม', sub: 'ยังไม่มีข้อมูล' },
+  { id: 'r16', name: 'รอบ 16 ทีม', sub: '12/27–12/30 • สายการแข่งขัน' },
   { id: 'quota', name: 'รอบ โควต้าระดับโลก', sub: 'ยังไม่มีข้อมูล' },
   { id: 'world_group', name: 'ระดับโลก-แบ่งกลุ่ม', sub: 'ยังไม่มีข้อมูล' },
   { id: 'world_ko', name: 'ระดับโลก-แพ้คัดออก', sub: 'ยังไม่มีข้อมูล' },
@@ -1513,8 +1513,90 @@ function renderHome() {
   }
   const curStage = STAGES.find(s => s.id === state.stage) || STAGES[0];
   const isR64 = curStage.id === 'r64';
+  const isR16 = curStage.id === 'r16';
   const showAll = !!state.showAllRank;
   const list = showAll ? OFFICIAL_RANKING : OFFICIAL_RANKING.slice(0, 16);
+
+  function renderR16Bracket() {
+    const byRank = (r) => OFFICIAL_RANKING.find(x => x.rank === r) || { rank: r, guild: `No.${r}`, server: '-' };
+    const r1Pairs = [
+      { no: 1, time: '12/27 20:00', a: byRank(1), b: byRank(16) },
+      { no: 2, time: '12/27 20:00', a: byRank(8), b: byRank(9) },
+      { no: 3, time: '12/27 20:00', a: byRank(5), b: byRank(12) },
+      { no: 4, time: '12/27 20:00', a: byRank(4), b: byRank(13) },
+      { no: 5, time: '12/27 20:00', a: byRank(3), b: byRank(14) },
+      { no: 6, time: '12/27 20:00', a: byRank(6), b: byRank(11) },
+      { no: 7, time: '12/27 20:00', a: byRank(7), b: byRank(10) },
+      { no: 8, time: '12/27 20:00', a: byRank(2), b: byRank(15) },
+    ];
+    const teamRow = (t) => {
+      const isLD = normG(t.guild) === 'littleduck';
+      return `<div onclick="openHistoryModal('${esc(t.guild).replace(/\\/g,'\\\\')}')" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;cursor:pointer;${isLD ? 'background:#fdf0b8;font-weight:800' : 'background:#fff'}" onmouseover="this.style.background='#f6eedc'" onmouseout="this.style.background='${isLD ? '#fdf0b8' : '#fff'}'">
+        <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <span style="font-size:11px;font-weight:800;color:#8a7d6c;min-width:22px">#${t.rank}</span>
+          <span style="font-size:13.5px;font-weight:700;color:${isLD ? '#7a4f00' : '#3d3124'};overflow:hidden;text-overflow:ellipsis">${esc(t.guild)}</span>
+        </span>
+        <span style="font-size:11px;color:#8a7d6c;white-space:nowrap">${esc(t.server)}</span>
+      </div>`;
+    };
+    const stubBox = (no, time, t1, t2, badge) => `
+      <div style="border:1.5px solid #d5cab3;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(60,42,20,.05)">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 8px;background:#f3ead3;border-bottom:1px solid #e4dbcb;font-size:11.5px;font-weight:800;color:#5c4a32">
+          <span>แมตช์ #${no}</span>
+          <span>${esc(time)}</span>
+        </div>
+        <div style="padding:6px 9px;font-size:12.5px;color:#4f4232;border-bottom:1px solid #efe7d8">${esc(t1)}</div>
+        <div style="padding:6px 9px;font-size:12.5px;color:#4f4232">${esc(t2)}</div>
+        ${badge ? `<div style="padding:3px 8px;background:#8d2e2e;color:#fff;font-size:11px;font-weight:800;text-align:center">${esc(badge)}</div>` : ''}
+      </div>
+    `;
+    return `
+      <div class="odin-board" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          <div style="font-size:17px;font-weight:800;color:#4f4232">สายการแข่งขัน รอบ 16 ทีม (Double Elimination — 4 ทีมเข้ารอบระดับโลก)</div>
+          <span style="font-size:12.5px;color:#7a6d5d">คลิกชื่อกิลด์เพื่อดูประวัติการต่อสู้</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px;margin-bottom:18px">
+          ${r1Pairs.map(p => `
+            <div style="border:1.5px solid #d5cab3;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(60,42,20,.06)">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 9px;background:#e8dcc0;border-bottom:1px solid #d5cab3;font-size:12px;font-weight:800;color:#4f3e26">
+                <span>แมตช์ #${p.no}</span>
+                <span>${esc(p.time)}</span>
+              </div>
+              <div style="border-bottom:1px solid #efe7d8">${teamRow(p.a)}</div>
+              ${teamRow(p.b)}
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="font-size:14.5px;font-weight:800;color:#146aa8;margin:10px 0 8px">สายบน (Upper Bracket)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px">
+          ${stubBox(9, '12/27 21:30', 'ผู้ชนะ #1', 'ผู้ชนะ #2')}
+          ${stubBox(10, '12/27 21:30', 'ผู้ชนะ #3', 'ผู้ชนะ #4')}
+          ${stubBox(11, '12/27 21:30', 'ผู้ชนะ #5', 'ผู้ชนะ #6')}
+          ${stubBox(12, '12/27 21:30', 'ผู้ชนะ #7', 'ผู้ชนะ #8')}
+          ${stubBox(17, '12/29 20:00', 'ผู้ชนะ #9', 'ผู้ชนะ #10', 'ผู้ชนะผ่านเข้ารอบระดับโลก')}
+          ${stubBox(18, '12/29 20:00', 'ผู้ชนะ #11', 'ผู้ชนะ #12', 'ผู้ชนะผ่านเข้ารอบระดับโลก')}
+        </div>
+
+        <div style="font-size:14.5px;font-weight:800;color:#b8324a;margin:10px 0 8px">สายล่าง (Lower Bracket)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+          ${stubBox(13, '12/27 21:30', 'ผู้แพ้ #1', 'ผู้แพ้ #2')}
+          ${stubBox(14, '12/27 21:30', 'ผู้แพ้ #3', 'ผู้แพ้ #4')}
+          ${stubBox(15, '12/27 21:30', 'ผู้แพ้ #5', 'ผู้แพ้ #6')}
+          ${stubBox(16, '12/27 21:30', 'ผู้แพ้ #7', 'ผู้แพ้ #8')}
+          ${stubBox(19, '12/29 21:30', 'ผู้ชนะ #13', 'ผู้แพ้ #10')}
+          ${stubBox(20, '12/29 21:30', 'ผู้ชนะ #14', 'ผู้แพ้ #9')}
+          ${stubBox(21, '12/29 21:30', 'ผู้ชนะ #15', 'ผู้แพ้ #12')}
+          ${stubBox(22, '12/29 21:30', 'ผู้ชนะ #16', 'ผู้แพ้ #11')}
+          ${stubBox(23, '12/30 20:00', 'ผู้ชนะ #19', 'ผู้ชนะ #20')}
+          ${stubBox(24, '12/30 20:00', 'ผู้ชนะ #21', 'ผู้ชนะ #22')}
+          ${stubBox(25, '12/30 21:30', 'ผู้ชนะ #23', 'ผู้แพ้ #18', 'ผู้ชนะผ่านเข้ารอบระดับโลก')}
+          ${stubBox(26, '12/30 21:30', 'ผู้ชนะ #24', 'ผู้แพ้ #17', 'ผู้ชนะผ่านเข้ารอบระดับโลก')}
+        </div>
+      </div>
+    `;
+  }
 
   return `
     <div class="odin-shell">
@@ -1567,7 +1649,7 @@ function renderHome() {
               </tbody>
             </table>
           </div>
-        </div>` : `
+        </div>` : isR16 ? renderR16Bracket() : `
         <div class="odin-board">
           <div class="empty" style="padding:72px 24px">
             <div style="font-size:20px;font-weight:800;color:#4f4232;margin-bottom:8px">${esc(curStage.name)}</div>

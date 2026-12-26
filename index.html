@@ -1641,11 +1641,6 @@ function openLDPathModal() {
   };
 
   const lose12Html = `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:8px 10px;background:#f7efe0;border:1px solid #dfd2b9;border-radius:10px;align-items:center">
-      <span style="font-size:12px;font-weight:800;color:#6e4b00">เชื่อมข้อมูลสายบน (Real-time):</span>
-      ${badgePair(12, w7, w8, w12)}
-      ${badgePair(18, w11, w12, w18)}
-    </div>
     <div style="display:flex;align-items:stretch;gap:24px;min-width:1090px">
       <div style="display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:275px">
         <div style="font-size:13.5px;font-weight:800;color:#9b2c2c;text-align:center">สายแพ้ รอบ 1 (คลิกเลือกทีมชนะ)</div>
@@ -1685,13 +1680,8 @@ function openLDPathModal() {
             </div>
           </div>
           ${upperHtml}
-          <div style="border-top:2px dashed #d5cab3;margin:16px 0 10px;padding-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-            <div style="font-size:13px;font-weight:800;color:#9b2c2c">🔥 กรณีแพ้แต่ละจุด (สายล่างแก้มือ) — เชื่อมผลจากสายบนแบบ Real-time</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:700">
-              <span style="background:#fde2e6;color:#9b2c2c;padding:2px 8px;border-radius:99px">แพ้ #8 → ตก #16 → #22 → #24 → #26</span>
-              <span style="background:#fdf0b8;color:#6e4b00;padding:2px 8px;border-radius:99px">แพ้ #12 → ตก #21 → #24 → #26</span>
-              <span style="background:#ede9fe;color:#4c1d95;padding:2px 8px;border-radius:99px">แพ้ #18 → ตก #25 (ชิงตั๋วใบสุดท้าย)</span>
-            </div>
+          <div style="border-top:2px dashed #d5cab3;margin:16px 0 10px;padding-top:10px">
+            <div style="font-size:13px;font-weight:800;color:#9b2c2c">🔥 กรณีแพ้ (สายล่างแก้มือ)</div>
           </div>
           ${lose12Html}
         </div>

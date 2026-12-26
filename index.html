@@ -1449,20 +1449,20 @@ function openGuildRosterModal(guild, matchId, side = 'top') {
             </div>
           </div>
           <div class="gp-table-wrap" style="flex:1;overflow-y:auto;min-height:0">
-            <table class="clean" style="font-size:15.5px">
-              <thead style="position:sticky;top:0;z-index:2"><tr>
-                <th class="num">#</th>
-                <th>ผู้เล่น / อาชีพ</th>
-                <th>จุดเด่น (วิเคราะห์)</th>
-                <th class="num">สังหาร</th>
-                <th class="num">ช่วย</th>
-                <th class="num">ดาเมจคน</th>
-                <th class="num">ตีป้อม</th>
-                <th class="num">บอส</th>
-                <th class="num">ฮีล</th>
-                <th class="num">ชุบ</th>
-                <th class="num">รับดาเมจ</th>
-                <th class="num">ตาย</th>
+            <table class="clean" style="font-size:15.5px;border-collapse:separate;border-spacing:0">
+              <thead><tr>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">#</th>
+                <th style="position:sticky;top:0;z-index:3;background:#8a7861">ผู้เล่น / อาชีพ</th>
+                <th style="position:sticky;top:0;z-index:3;background:#8a7861">จุดเด่น (วิเคราะห์)</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">สังหาร</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">ช่วย</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">ดาเมจคน</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">ตีป้อม</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">บอส</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">ฮีล</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">ชุบ</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">รับดาเมจ</th>
+                <th class="num" style="position:sticky;top:0;z-index:3;background:#8a7861">ตาย</th>
               </tr></thead>
               <tbody id="rosterTableBody">
                 ${sorted.map((r, i) => `<tr data-job="${esc(r.job)}">

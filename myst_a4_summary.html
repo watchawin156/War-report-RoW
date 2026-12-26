@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Myst Guild War Summary — A4 One-Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 6mm;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .toolbar {
+    max-width: 297mm;
+    margin: 12px auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 13px;
+    color: #475569;
+  }
+  .print-btn {
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: #1e40af; }
+
+  .sheet {
+    width: 297mm;
+    min-height: 210mm;
+    max-height: 210mm;
+    margin: 8px auto 16px;
+    background: #ffffff;
+    padding: 6mm 7mm;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .header .badge {
+    display: inline-block;
+    background: #0f172a;
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .header .meta {
+    font-size: 9.5px;
+    color: #475569;
+    text-align: right;
+  }
+
+  /* Match Block */
+  .matches {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+  .match-row {
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .match-title {
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2.5px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .match-title .roster-pill {
+    font-size: 9px;
+    font-weight: 400;
+    color: #cbd5e1;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    divide-color: #cbd5e1;
+  }
+  .field {
+    padding: 4px 6px;
+  }
+  .field.top-field {
+    border-right: 1px solid #cbd5e1;
+    background: #f8fafc;
+  }
+  .field.bot-field {
+    background: #ffffff;
+  }
+  .field-header {
+    font-size: 9px;
+    font-weight: 700;
+    color: #1d4ed8;
+    margin-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .field.bot-field .field-header {
+    color: #0f766e;
+  }
+
+  /* Sub-tables */
+  .subgrid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+  }
+  .subgrid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.2px;
+    line-height: 1.25;
+  }
+  th {
+    text-align: left;
+    font-weight: 700;
+    font-size: 7.8px;
+    padding: 2px 3px;
+    border-bottom: 1px solid #94a3b8;
+    color: #334155;
+    background: #e2e8f0;
+  }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  td {
+    padding: 1.6px 3px;
+    border-bottom: 0.5px solid #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  tr:last-child td { border-bottom: none; }
+  .rank {
+    color: #64748b;
+    width: 11px;
+    font-weight: 600;
+  }
+  .player-cell {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 92px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-cell img {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    border-radius: 2px;
+  }
+
+  /* Summary Footer */
+  .summary-box {
+    margin-top: 5px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 5px;
+    padding: 4.5px 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 8.3px;
+    line-height: 1.35;
+  }
+  .summary-box h3 {
+    font-size: 8.8px;
+    color: #1e3a8a;
+    margin-bottom: 1.5px;
+  }
+  .summary-box ul {
+    padding-left: 13px;
+    color: #1e293b;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .sheet {
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+      width: 100%;
+      height: 198mm;
+      max-height: 198mm;
+      padding: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>ตัวอย่างการจัดหน้า A4 แนวนอน (1 หน้าจบ — Top 5 ทุกแมตช์ + สรุป)</span>
+  <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF (A4 แนวนอน)</button>
+</div>
+
+<div class="sheet">
+  <div class="header">
+    <div>
+      <h1><span class="badge">MYST</span>สรุปผลงาน Guild War — Top 5 ข้าม 3 แมตช์</h1>
+    </div>
+    <div class="meta">
+      เรียงตาม: ตีคน = Player Dmg &nbsp;|&nbsp; ตีป้อม = Building Dmg &nbsp;|&nbsp; CC = Assist (HW/Scholar/Clown/Gypsy)<br>
+      *สนามล่างไม่มีค่า Building Damage
+    </div>
+  </div>
+
+  <div class="matches">
+
+    <!-- MATCH 1: MOOBINx -->
+    <div class="match-row">
+      <div class="match-title">
+        <span>1. Myst vs MOOBINx</span>
+        <span class="roster-pill">บ้านบน 60 คน &nbsp;|&nbsp; บ้านล่าง 87 คน</span>
+      </div>
+      <div class="fields">
+        <div class="field top-field">
+          <div class="field-header"><span>บ้านบน (Upper Field)</span><span>Top 5</span></div>
+          <div class="subgrid-3">
+            <table>
+              <thead><tr><th></th><th>ตีคน (P.Dmg)</th><th class="num">Dmg/K</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ฐานอส</span></td><td class="num">43.4M/48</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">เฮียอุอิ</span></td><td class="num">39.5M/56</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Tha</span></td><td class="num">14.8M/16</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_523.webp">MaidTohru</span></td><td class="num">6.9M/5</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">Akke</span></td><td class="num">3.2M/2</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>ตีป้อม (B.Dmg)</th><th class="num">Dmg</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">TOMGG</span></td><td class="num">3.72B</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">Lalin</span></td><td class="num">2.72B</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">CrazySola</span></td><td class="num">2.49B</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">Jugieman</span></td><td class="num">2.43B</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">เฮียอุอิ</span></td><td class="num">2.41B</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>CC (Assist)</th><th class="num">A</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">Yoka!</span></td><td class="num">41</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">eSarnSlayer</span></td><td class="num">33</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">WiiNT3R7</span></td><td class="num">24</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">ไซรอสคอสไซรวย</span></td><td class="num">23</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">CUSe</span></td><td class="num">18</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="field bot-field">
+          <div class="field-header"><span>บ้านล่าง (Lower Field)</span><span>Top 5</span></div>
+          <div class="subgrid-2">
+            <table>
+              <thead><tr><th></th><th>ตีคน (P.Dmg)</th><th class="num">Dmg/K</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ป๋าKenG</span></td><td class="num">31.0M/36</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">VELDORAA</span></td><td class="num">9.2M/7</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ลุงตู่่</span></td><td class="num">9.1M/16</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Sunmidmile88</span></td><td class="num">6.3M/4</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">DerBy-J</span></td><td class="num">5.5M/3</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>CC (Assist)</th><th class="num">A</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">Diablo!</span></td><td class="num">66</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">Merlin</span></td><td class="num">51</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">ราชินีแม่มด</span></td><td class="num">48</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">xMystic</span></td><td class="num">48</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">_yuna</span></td><td class="num">45</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCH 2: LegendArmy -->
+    <div class="match-row">
+      <div class="match-title">
+        <span>2. Myst vs LegendArmy</span>
+        <span class="roster-pill">บ้านบน 60 คน &nbsp;|&nbsp; บ้านล่าง 88 คน*</span>
+      </div>
+      <div class="fields">
+        <div class="field top-field">
+          <div class="field-header"><span>บ้านบน (Upper Field)</span><span>Top 5</span></div>
+          <div class="subgrid-3">
+            <table>
+              <thead><tr><th></th><th>ตีคน (P.Dmg)</th><th class="num">Dmg/K</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ฐานอส</span></td><td class="num">195.5M/239</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">เฮียอุอิ</span></td><td class="num">104.1M/139</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Tha</span></td><td class="num">49.9M/57</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">Akke</span></td><td class="num">28.6M/44</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">LDethan</span></td><td class="num">18.7M/32</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>ตีป้อม (B.Dmg)</th><th class="num">Dmg</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">TOMGG</span></td><td class="num">17.60B</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">เฮียอุอิ</span></td><td class="num">11.80B</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">Jugieman</span></td><td class="num">10.10B</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ฐานอส</span></td><td class="num">9.47B</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Tha</span></td><td class="num">9.38B</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>CC (Assist)</th><th class="num">A</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">WiiNT3R7</span></td><td class="num">146</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">คนใต้เนทีฟ</span></td><td class="num">128</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">ไซรอสคอสไซรวย</span></td><td class="num">123</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">Yoka!</span></td><td class="num">118</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">eSarnSlayer</span></td><td class="num">118</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="field bot-field">
+          <div class="field-header"><span>บ้านล่าง (Lower Field)</span><span>Top 5</span></div>
+          <div class="subgrid-2">
+            <table>
+              <thead><tr><th></th><th>ตีคน (P.Dmg)</th><th class="num">Dmg/K</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ป๋าKenG</span></td><td class="num">49.0M/117</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">VELDORAA</span></td><td class="num">34.4M/70</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">LILBOSSMTF</span></td><td class="num">31.1M/43</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Sunmidmile88</span></td><td class="num">21.5M/30</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ลุงตู่่</span></td><td class="num">20.0M/53</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>CC (Assist)</th><th class="num">A</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">เค๊กรวย</span></td><td class="num">166</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_423.webp">Amojoe[N!CKY]</span></td><td class="num">164</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">G-Spottt</span></td><td class="num">154</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">จอมมารงานบุญ</span></td><td class="num">152</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">_Enchantress_</span></td><td class="num">135</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCH 3: OrcOrcOrc -->
+    <div class="match-row">
+      <div class="match-title">
+        <span>3. Myst vs OrcOrcOrc</span>
+        <span class="roster-pill">บ้านบน 60 คน &nbsp;|&nbsp; บ้านล่าง 87 คน</span>
+      </div>
+      <div class="fields">
+        <div class="field top-field">
+          <div class="field-header"><span>บ้านบน (Upper Field)</span><span>Top 5</span></div>
+          <div class="subgrid-3">
+            <table>
+              <thead><tr><th></th><th>ตีคน (P.Dmg)</th><th class="num">Dmg/K</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ฐานอส</span></td><td class="num">147.2M/231</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">เฮียอุอิ</span></td><td class="num">102.6M/149</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">Akke</span></td><td class="num">40.9M/46</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Tha</span></td><td class="num">34.0M/40</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">LDethan</span></td><td class="num">26.7M/37</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>ตีป้อม (B.Dmg)</th><th class="num">Dmg</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">TOMGG</span></td><td class="num">16.84B</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ฐานอส</span></td><td class="num">10.45B</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">Fuii</span></td><td class="num">9.56B</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">Jugieman</span></td><td class="num">8.07B</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">JEBJAI</span></td><td class="num">7.24B</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>CC (Assist)</th><th class="num">A</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">eSarnSlayer</span></td><td class="num">148</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">คนใต้เนทีฟ</span></td><td class="num">113</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">Akke</span></td><td class="num">102</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">Yoka!</span></td><td class="num">93</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_423.webp">Stealth</span></td><td class="num">86</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="field bot-field">
+          <div class="field-header"><span>บ้านล่าง (Lower Field)</span><span>Top 5</span></div>
+          <div class="subgrid-2">
+            <table>
+              <thead><tr><th></th><th>ตีคน (P.Dmg)</th><th class="num">Dmg/K</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">Sunmidmile88</span></td><td class="num">35.7M/46</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">VELDORAA</span></td><td class="num">34.7M/41</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_613.webp">Buraboomski</span></td><td class="num">22.5M/45</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_913.webp">ลุงตู่่</span></td><td class="num">18.5M/39</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">RomeRace</span></td><td class="num">18.2M/39</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th></th><th>CC (Assist)</th><th class="num">A</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_423.webp">Amojoe[N!CKY]</span></td><td class="num">155</td></tr>
+                <tr><td class="rank">2</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">ราชินีแม่มด</span></td><td class="num">147</td></tr>
+                <tr><td class="rank">3</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">RomeRace</span></td><td class="num">134</td></tr>
+                <tr><td class="rank">4</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_313.webp">Merlin</span></td><td class="num">134</td></tr>
+                <tr><td class="rank">5</td><td><span class="player-cell"><img src="https://roworlddb.com/media/images/job/icon_jsxq_323.webp">_Enchantress_</span></td><td class="num">101</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Summary Footer -->
+  <div class="summary-box">
+    <div>
+      <h3>สรุปแกนหลัก — บ้านบน (Upper Field)</h3>
+      <ul>
+        <li><strong>ตีคนหลัก:</strong> <strong>ฐานอส</strong> + <strong>เฮียอุอิ</strong> + <strong>Tha</strong> + <strong>Akke</strong> ยืนพื้นทั้ง 3 แมตช์</li>
+        <li><strong>ตีป้อมหลัก:</strong> <strong>TOMGG</strong> อันดับ 1 ทุกแมตช์ (3.72B → 17.60B → 16.84B) และ <strong>Jugieman</strong> ติด Top 4 ตลอด</li>
+        <li><strong>CC หลัก:</strong> กลุ่ม High Wizard — <strong>Yoka!, eSarnSlayer, WiiNT3R7, คนใต้เนทีฟ, ไซรอสคอสไซรวย</strong></li>
+      </ul>
+    </div>
+    <div>
+      <h3>สรุปแกนหลัก — บ้านล่าง (Lower Field)</h3>
+      <ul>
+        <li><strong>ตีคนหลัก:</strong> <strong>VELDORAA, Sunmidmile88, ลุงตู่่</strong> (และ <strong>ป๋าKenG</strong> เมื่อลงล่างในแมตช์ MOOBINx / LegendArmy)</li>
+        <li><strong>CC / ป่วนหลัก:</strong> <strong>Amojoe[N!CKY]</strong> (Clown), <strong>ราชินีแม่มด, Merlin, เค๊กรวย, Diablo!, _Enchantress_</strong></li>
+        <li><strong>หมายเหตุ:</strong> ข้อมูลบ้านล่าง vs LegendArmy มีชื่อ <em>NusPoramin</em> ซ้ำ 2 แถวตามข้อมูลต้นฉบับ</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

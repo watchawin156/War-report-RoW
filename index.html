@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYST — Guild War Analytics Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="data.js"></script>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --card: #151f33;
+    --card-2: #1b2740;
+    --border: #263552;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .container { max-width: 1440px; margin: 0 auto; padding: 18px 20px 48px; }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; color: #0b1120;
+    box-shadow: 0 6px 20px rgba(56,189,248,0.28);
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .brand p { font-size: 12.5px; color: var(--muted); }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--card-2); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 8px;
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: .15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    border-color: transparent; color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.1); color: #fff; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 18px;
+  }
+  .tab {
+    background: var(--bg-elev); color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 10px;
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; transition: .15s;
+  }
+  .tab:hover { color: var(--text); border-color: #3b527e; }
+  .tab.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(129,140,248,0.18));
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Cards & Grids */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .kpi .label { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .kpi .val { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .panel-header {
+    display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .panel-title { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 99px;
+    background: rgba(56,189,248,0.15); color: var(--accent);
+    border: 1px solid rgba(56,189,248,0.3);
+  }
+  .pill-green { background: rgba(52,211,153,0.14); color: var(--green); border-color: rgba(52,211,153,0.3); }
+  .pill-amber { background: rgba(251,191,36,0.14); color: var(--amber); border-color: rgba(251,191,36,0.3); }
+  .pill-purple { background: rgba(192,132,252,0.14); color: var(--purple); border-color: rgba(192,132,252,0.3); }
+  .pill-rose { background: rgba(251,113,133,0.14); color: var(--rose); border-color: rgba(251,113,133,0.3); }
+
+  /* Sub-tabs & Controls */
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .subtab {
+    background: var(--bg-elev); color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px;
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  .subtab.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 12px;
+  }
+  input[type="text"], select {
+    background: var(--bg-elev); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 11px; border-radius: 8px;
+    font-family: inherit; font-size: 12.5px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  input[type="text"] { min-width: 220px; }
+
+  /* Top 5 Grid */
+  .top5-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .mini-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .mini-card h4 {
+    font-size: 12.5px; font-weight: 700;
+    margin-bottom: 8px; color: var(--accent);
+    display: flex; justify-content: space-between;
+  }
+  .mini-list { display: flex; flex-direction: column; gap: 5px; }
+  .mini-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px;
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(148,163,184,0.12);
+  }
+  .mini-row:last-child { border-bottom: none; }
+  .mini-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .rank-num {
+    width: 18px; height: 18px; border-radius: 5px;
+    background: var(--card-2); color: var(--muted);
+    display: grid; place-items: center;
+    font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+  }
+  .rank-1 { background: rgba(251,191,36,0.22); color: var(--amber); }
+  .rank-2 { background: rgba(226,232,240,0.18); color: #e2e8f0; }
+  .rank-3 { background: rgba(251,146,60,0.2); color: #fb923c; }
+  .job-ico { width: 18px; height: 18px; border-radius: 3px; flex-shrink: 0; vertical-align: middle; }
+  .p-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .mini-val { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+  /* Overview match grid */
+  .overview-match {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .overview-match-head {
+    background: linear-gradient(90deg, #1e293b, #172554);
+    padding: 11px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .overview-match-head h3 { font-size: 15.5px; font-weight: 700; }
+  .overview-fields {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 0;
+  }
+  .ov-field { padding: 14px; }
+  .ov-field:first-child { border-right: 1px solid var(--border); }
+  .ov-field-title {
+    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  @media (max-width: 1024px) {
+    .overview-fields { grid-template-columns: 1fr; }
+    .ov-field:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--bg-elev); }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: #1a2640; color: #cbd5e1;
+    font-weight: 600; font-size: 11.5px;
+    padding: 9px 10px; text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer; user-select: none;
+  }
+  thead th:hover { color: #fff; background: #223254; }
+  thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid rgba(38,53,82,0.55); transition: background .1s; }
+  tbody tr:hover { background: rgba(56,189,248,0.06); }
+  tbody td { padding: 7px 10px; white-space: nowrap; }
+  .job-cell { display: inline-flex; align-items: center; gap: 6px; }
+  .role-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  }
+  .role-dps { background: rgba(251,113,133,0.14); color: #fda4af; }
+  .role-siege { background: rgba(251,191,36,0.14); color: #fde68a; }
+  .role-hybrid { background: rgba(192,132,252,0.16); color: #e9d5ff; }
+  .role-cc { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+  .role-heal { background: rgba(52,211,153,0.14); color: #6ee7b7; }
+  .role-tank { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+  .role-sup { background: rgba(129,140,248,0.16); color: #c7d2fe; }
+  .role-afk { background: rgba(100,116,139,0.2); color: #94a3b8; }
+
+  /* Job bars */
+  .bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .bar-bg { flex: 1; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; min-width: 80px; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  .note-box {
+    font-size: 12px; color: var(--amber);
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.25);
+    border-radius: 8px; padding: 7px 11px; margin-bottom: 12px;
+  }
+  .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13.5px; }
+  footer {
+    margin-top: 28px; text-align: center;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .sort-arrow { opacity: 0.65; margin-left: 3px; font-size: 10px; }
+  .sort-active { color: var(--accent) !important; }
+  .clickable-name { cursor: pointer; color: #e2e8f0; }
+  .clickable-name:hover { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">MYST</div>
+      <div>
+        <h1>Myst Guild War Analytics</h1>
+        <p>สถิติและวิเคราะห์ผู้เล่นกิลด์ Myst ทั้ง 3 แมตช์ (MOOBINx / LegendArmy / OrcOrcOrc) — ไอคอนอาชีพจาก roworlddb.com</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="myst_a4_summary.html" target="_blank">📄 หน้าสรุป A4 (Print PDF)</a>
+      <button class="btn btn-primary" onclick="switchView('players')">👤 ค้นหาผู้เล่นข้ามแมตช์</button>
+    </div>
+  </header>
+
+  <div class="tabs" id="mainTabs"></div>
+  <main id="app"></main>
+
+  <footer>
+    ข้อมูลเฉพาะกิลด์ Myst &bull; คลิกชื่อผู้เล่นในตารางเพื่อดูสถิติเปรียบเทียบข้ามทั้ง 3 แมตช์ &bull; จัดทำสำหรับ GitHub Pages
+  </footer>
+</div>
+
+<script>
+const DATA = window.MYST_DATA;
+const ICONS = DATA.jobIcons;
+
+const state = {
+  view: 'overview', // overview | matchId | players
+  field: 'top',     // top | bottom | jobs
+  compact: true,
+  search: '',
+  jobFilter: '',
+  roleFilter: '',
+  sortCol: 'pdmg',
+  sortDir: 'desc',
+  playerQuery: '',
+};
+
+function fmt(n) {
+  n = Number(n) || 0;
+  if (n === 0) return '0';
+  const a = Math.abs(n);
+  if (a >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return String(n);
+}
+function fmtFull(n) {
+  return (Number(n) || 0).toLocaleString('en-US');
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function iconImg(job, size=18) {
+  const url = ICONS[job] || '';
+  if (!url) return '';
+  return `<img src="${url}" width="${size}" height="${size}" class="job-ico" style="width:${size}px;height:${size}px" alt="${esc(job)}" loading="lazy">`;
+}
+
+function classifyRole(r, isTop) {
+  const { job: j, k, a, pdmg, bdmg, heal, endure, revive, monster, flag } = r;
+  if (k === 0 && a === 0 && pdmg === 0 && bdmg === 0 && heal === 0 && revive === 0 && endure === 0) {
+    return { cat: 'afk', label: 'ไม่มีแอคชัน / AFK', cls: 'role-afk' };
+  }
+  if (j === 'High Priest') {
+    let parts = [];
+    if (revive >= 15) parts.push(`ชุบตัวท็อป (${revive})`);
+    else if (heal >= 5e6) parts.push('ฮีลหลัก');
+    else parts.push('ฮีล/ชุบ');
+    if (monster >= 5) parts.push(`มอน (${monster})`);
+    if (flag >= 2) parts.push(`ซ่อมธง (${flag})`);
+    return { cat: 'heal', label: parts.join(' + '), cls: 'role-heal' };
+  }
+  if (isTop) {
+    if (pdmg >= 20e6 && bdmg >= 1.5e9) return { cat: 'hybrid', label: 'ตีคน + ตีป้อมหลัก', cls: 'role-hybrid' };
+    if (pdmg >= 20e6) return { cat: 'dps', label: 'ตีคนหลัก', cls: 'role-dps' };
+    if (bdmg >= 2e9 && pdmg >= 7e6) return { cat: 'hybrid', label: 'ตีคน + ตีป้อม', cls: 'role-hybrid' };
+    if (bdmg >= 1.5e9) return { cat: 'siege', label: 'ตีป้อมหลัก', cls: 'role-siege' };
+    if (j === 'High Wizard' || (a >= 70 && pdmg < 2.5e6)) return { cat: 'cc', label: 'CC / โซนหลัก', cls: 'role-cc' };
+    if (pdmg >= 8e6) return { cat: 'dps', label: 'ตีคนหลัก', cls: 'role-dps' };
+    if (bdmg >= 400e6) return { cat: 'siege', label: 'ตีป้อมรอง', cls: 'role-siege' };
+    if (j === 'Paladin') return { cat: 'tank', label: 'แทงค์/ยืนชน', cls: 'role-tank' };
+    if (j === 'Clown' || j === 'Gypsy') return { cat: 'sup', label: 'ซัพ/ร้องเพลง', cls: 'role-sup' };
+    return { cat: 'sup', label: 'ช่วยไฟต์/ป่วน', cls: 'role-sup' };
+  } else {
+    if (pdmg >= 15e6) return { cat: 'dps', label: 'ตีคนหลัก', cls: 'role-dps' };
+    if (pdmg >= 8e6 && a >= 80) return { cat: 'hybrid', label: 'ตีคน + ช่วยไฟต์', cls: 'role-hybrid' };
+    if (pdmg >= 8e6) return { cat: 'dps', label: 'ตีคน/เก็บงาน', cls: 'role-dps' };
+    if (j === 'High Wizard' || (a >= 90 && pdmg < 3e6)) return { cat: 'cc', label: 'CC / โซนหลัก', cls: 'role-cc' };
+    if (j === 'Clown') {
+      if (flag >= 2) return { cat: 'sup', label: `ซัพ + ซ่อมธง (${flag})`, cls: 'role-sup' };
+      if (pdmg >= 4e6) return { cat: 'hybrid', label: 'ซัพสายดาเมจ', cls: 'role-hybrid' };
+      return { cat: 'sup', label: 'ซัพ/ร้องเพลง', cls: 'role-sup' };
+    }
+    if (j === 'Gypsy') return { cat: 'sup', label: 'ซัพ/ป่วน', cls: 'role-sup' };
+    if (j === 'Paladin') return { cat: 'tank', label: 'แทงค์/ยืนชน', cls: 'role-tank' };
+    if (j === 'Lord Knight') return { cat: 'tank', label: 'แทงค์/เก็บงาน', cls: 'role-tank' };
+    if (j === 'Whitesmith') return { cat: 'tank', label: 'ยืนชน/ป่วน', cls: 'role-tank' };
+    if (j === 'Creator') {
+      if (monster >= 10) return { cat: 'sup', label: `เคลียร์มอน (${monster}) + โซน`, cls: 'role-sup' };
+      if (endure >= 25e6) return { cat: 'tank', label: 'ยืนชน/โซนหนัก', cls: 'role-tank' };
+      return { cat: 'sup', label: 'โซน/ป่วน', cls: 'role-sup' };
+    }
+    return { cat: 'sup', label: 'ช่วยไฟต์/ป่วน', cls: 'role-sup' };
+  }
+}
+
+const CC_JOBS = new Set(['High Wizard', 'Scholar', 'Clown', 'Gypsy']);
+
+function top5Html(title, rows, key, fmtFn, badge='') {
+  const list = [...rows].sort((a, b) => b[key] - a[key]).slice(0, 5);
+  return `
+    <div class="mini-card">
+      <h4><span>${title}</span>${badge ? `<span style="color:var(--muted);font-weight:500">${badge}</span>` : ''}</h4>
+      <div class="mini-list">
+        ${list.map((r, i) => `
+          <div class="mini-row">
+            <div class="mini-left">
+              <span class="rank-num ${i<3 ? 'rank-'+(i+1) : ''}">${i+1}</span>
+              ${iconImg(r.job, 16)}
+              <span class="p-name clickable-name" onclick="openPlayer('${esc(r.player).replace(/\\/g,'\\\\')}')">${esc(r.player)}</span>
+            </div>
+            <span class="mini-val">${fmtFn(r)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderTabs() {
+  const el = document.getElementById('mainTabs');
+  const tabs = [
+    { id: 'overview', label: '📊 ภาพรวม 3 แมตช์' },
+    ...DATA.matches.map(m => ({ id: m.id, label: `⚔️ ${m.label}` })),
+    { id: 'players', label: '👤 ค้นหาผู้เล่นข้ามแมตช์' },
+  ];
+  el.innerHTML = tabs.map(t =>
+    `<button class="tab ${state.view === t.id ? 'active' : ''}" onclick="switchView('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function switchView(v) {
+  state.view = v;
+  state.search = '';
+  state.jobFilter = '';
+  state.roleFilter = '';
+  state.field = 'top';
+  state.sortCol = 'pdmg';
+  state.sortDir = 'desc';
+  render();
+}
+
+function openPlayer(name) {
+  state.view = 'players';
+  state.playerQuery = name;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderOverview() {
+  const totalTopDmg = DATA.matches.reduce((s,m) => s + m.top.reduce((a,r)=>a+r.pdmg,0), 0);
+  const totalBotDmg = DATA.matches.reduce((s,m) => s + m.bottom.reduce((a,r)=>a+r.pdmg,0), 0);
+  const totalBld = DATA.matches.reduce((s,m) => s + m.top.reduce((a,r)=>a+r.bdmg,0), 0);
+  const totalKills = DATA.matches.reduce((s,m) => s + m.top.reduce((a,r)=>a+r.k,0) + m.bottom.reduce((a,r)=>a+r.k,0), 0);
+  const totalHeal = DATA.matches.reduce((s,m) => s + m.top.reduce((a,r)=>a+r.heal,0) + m.bottom.reduce((a,r)=>a+r.heal,0), 0);
+
+  let html = `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">จำนวนแมตช์ทั้งหมด</div><div class="val">3 แมตช์</div><div class="sub">MOOBINx / LegendArmy / OrcOrcOrc</div></div>
+      <div class="kpi"><div class="label">Kill รวม (3 แมตช์)</div><div class="val" style="color:var(--rose)">${fmtFull(totalKills)}</div><div class="sub">รวมบ้านบน + บ้านล่าง</div></div>
+      <div class="kpi"><div class="label">Player Dmg รวม</div><div class="val" style="color:var(--accent)">${fmt(totalTopDmg + totalBotDmg)}</div><div class="sub">บน ${fmt(totalTopDmg)} &bull; ล่าง ${fmt(totalBotDmg)}</div></div>
+      <div class="kpi"><div class="label">Building Dmg รวม</div><div class="val" style="color:var(--amber)">${fmt(totalBld)}</div><div class="sub">เฉพาะบ้านบน</div></div>
+      <div class="kpi"><div class="label">Heal รวม</div><div class="val" style="color:var(--green)">${fmt(totalHeal)}</div><div class="sub">High Priest + สายซัพ</div></div>
+    </div>
+  `;
+
+  for (const m of DATA.matches) {
+    const ccTop = m.top.filter(r => CC_JOBS.has(r.job));
+    const ccBot = m.bottom.filter(r => CC_JOBS.has(r.job));
+    html += `
+      <div class="overview-match">
+        <div class="overview-match-head">
+          <h3>⚔️ Myst ${esc(m.label)}</h3>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="pill">บน ${m.top.length} คน</span>
+            <span class="pill pill-green">ล่าง ${m.bottom.length} คน</span>
+            <button class="btn" style="padding:4px 10px;font-size:11.5px" onclick="switchView('${m.id}')">ดูตารางละเอียด →</button>
+          </div>
+        </div>
+        <div class="overview-fields">
+          <div class="ov-field">
+            <div class="ov-field-title"><span style="color:var(--accent)">บ้านบน (Upper Field)</span><span style="color:var(--muted);font-size:11px">Top 5</span></div>
+            <div class="top5-grid" style="margin-bottom:0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+              ${top5Html('ตีคน (Player Dmg)', m.top, 'pdmg', r => `${fmt(r.pdmg)} / ${r.k}K`)}
+              ${top5Html('ตีป้อม (Building Dmg)', m.top, 'bdmg', r => fmt(r.bdmg))}
+              ${top5Html('CC หนัก (Assist)', ccTop, 'a', r => `${r.a}A`, 'HW/Sch/Cl/Gyp')}
+            </div>
+          </div>
+          <div class="ov-field">
+            <div class="ov-field-title"><span style="color:var(--green)">บ้านล่าง (Lower Field)</span><span style="color:var(--muted);font-size:11px">Top 5 • ไม่มีตีป้อม</span></div>
+            <div class="top5-grid" style="margin-bottom:0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+              ${top5Html('ตีคน (Player Dmg)', m.bottom, 'pdmg', r => `${fmt(r.pdmg)} / ${r.k}K`)}
+              ${top5Html('CC หนัก (Assist)', ccBot, 'a', r => `${r.a}A`, 'HW/Sch/Cl/Gyp')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="panel">
+      <div class="panel-title" style="margin-bottom:10px">💡 สรุปแกนหลักข้ามทั้ง 3 แมตช์</div>
+      <div class="top5-grid" style="margin-bottom:0">
+        <div class="mini-card">
+          <h4>บ้านบน (Upper Field)</h4>
+          <div style="font-size:12.5px;color:#cbd5e1;line-height:1.6">
+            • <strong>ตีคนหลัก:</strong> ฐานอส, เฮียอุอิ, Tha, Akke ยืนพื้นทั้ง 3 แมตช์<br>
+            • <strong>ตีป้อมหลัก:</strong> TOMGG อันดับ 1 ทุกแมตช์ (3.72B → 17.60B → 16.84B) และ Jugieman ติด Top 4 ตลอด<br>
+            • <strong>CC หลัก:</strong> Yoka!, eSarnSlayer, WiiNT3R7, คนใต้เนทีฟ, ไซรอสคอสไซรวย
+          </div>
+        </div>
+        <div class="mini-card">
+          <h4>บ้านล่าง (Lower Field)</h4>
+          <div style="font-size:12.5px;color:#cbd5e1;line-height:1.6">
+            • <strong>ตีคนหลัก:</strong> VELDORAA, Sunmidmile88, ลุงตู่่ (และ ป๋าKenG ในแมตช์ MOOBINx / LegendArmy)<br>
+            • <strong>CC / ป่วนหลัก:</strong> Amojoe[N!CKY] (Clown), ราชินีแม่มด, Merlin, เค๊กรวย, Diablo!, _Enchantress_
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  return html;
+}
+
+function renderJobSummary(match) {
+  const cTop = {}, cBot = {};
+  for (const r of match.top) cTop[r.job] = (cTop[r.job] || 0) + 1;
+  for (const r of match.bottom) cBot[r.job] = (cBot[r.job] || 0) + 1;
+  const jobs = [...new Set([...Object.keys(cTop), ...Object.keys(cBot)])]
+    .sort((a, b) => ((cTop[b]||0)+(cBot[b]||0)) - ((cTop[a]||0)+(cBot[a]||0)));
+  const maxTotal = Math.max(...jobs.map(j => (cTop[j]||0)+(cBot[j]||0)), 1);
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>อาชีพ (Job)</th>
+          <th class="num">บ้านบน</th>
+          <th class="num">บ้านล่าง</th>
+          <th class="num">รวม</th>
+          <th style="width:40%">สัดส่วน</th>
+        </tr></thead>
+        <tbody>
+          ${jobs.map(j => {
+            const t = cTop[j]||0, b = cBot[j]||0, sum = t+b;
+            const pct = Math.round((sum/maxTotal)*100);
+            return `<tr>
+              <td><span class="job-cell">${iconImg(j,20)} <strong>${esc(j)}</strong></span></td>
+              <td class="num">${t}</td>
+              <td class="num">${b}</td>
+              <td class="num"><strong>${sum}</strong></td>
+              <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-size:11px;color:var(--muted);width:36px;text-align:right">${Math.round(sum/(match.top.length+match.bottom.length)*100)}%</span></div></td>
+            </tr>`;
+          }).join('')}
+          <tr style="background:#1a2640;font-weight:700">
+            <td>รวมทั้งหมด</td>
+            <td class="num">${match.top.length}</td>
+            <td class="num">${match.bottom.length}</td>
+            <td class="num">${match.top.length + match.bottom.length}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderMatch(match) {
+  const isTop = state.field === 'top';
+  const isJobs = state.field === 'jobs';
+  const rows = isTop ? match.top : match.bottom;
+  const totalK = rows.reduce((s,r)=>s+r.k,0);
+  const totalPd = rows.reduce((s,r)=>s+r.pdmg,0);
+  const totalBd = rows.reduce((s,r)=>s+r.bdmg,0);
+  const totalHeal = rows.reduce((s,r)=>s+r.heal,0);
+  const totalRev = rows.reduce((s,r)=>s+r.revive,0);
+
+  const subtabs = `
+    <div class="subtabs">
+      <button class="subtab ${state.field==='top'?'active':''}" onclick="state.field='top';render()">บ้านบน (${match.top.length})</button>
+      <button class="subtab ${state.field==='bottom'?'active':''}" onclick="state.field='bottom';render()">บ้านล่าง (${match.bottom.length})</button>
+      <button class="subtab ${state.field==='jobs'?'active':''}" onclick="state.field='jobs';render()">สรุปอาชีพ</button>
+    </div>
+  `;
+
+  if (isJobs) {
+    return `
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">สรุปจำนวนอาชีพ — Myst ${esc(match.label)}</div>
+          ${subtabs}
+        </div>
+        ${match.note ? `<div class="note-box">ℹ️ ${esc(match.note)}</div>` : ''}
+        ${renderJobSummary(match)}
+      </div>
+    `;
+  }
+
+  const jobsList = [...new Set(rows.map(r=>r.job))].sort();
+  const q = state.search.trim().toLowerCase();
+  let filtered = rows.map(r => ({ ...r, _role: classifyRole(r, isTop) })).filter(r => {
+    if (q && !r.player.toLowerCase().includes(q) && !r.job.toLowerCase().includes(q)) return false;
+    if (state.jobFilter && r.job !== state.jobFilter) return false;
+    if (state.roleFilter && r._role.cat !== state.roleFilter) return false;
+    return true;
+  });
+
+  const col = state.sortCol;
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  filtered.sort((a, b) => {
+    if (col === 'player' || col === 'job') return a[col].localeCompare(b[col]) * dir;
+    return ((a[col]||0) - (b[col]||0)) * dir;
+  });
+
+  const th = (id, label, isNum=true) => {
+    const active = state.sortCol === id;
+    const arrow = active ? (state.sortDir === 'desc' ? '▼' : '▲') : '↕';
+    return `<th class="${isNum?'num':''} ${active?'sort-active':''}" onclick="sortBy('${id}')">${label}<span class="sort-arrow">${arrow}</span></th>`;
+  };
+
+  const ccRows = rows.filter(r => CC_JOBS.has(r.job));
+  const healRows = rows.filter(r => r.job === 'High Priest');
+
+  return `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">จำนวนผู้เล่น (${isTop?'บ้านบน':'บ้านล่าง'})</div><div class="val">${rows.length} คน</div><div class="sub">แสดงหลังกรอง ${filtered.length} คน</div></div>
+      <div class="kpi"><div class="label">Kill รวม</div><div class="val" style="color:var(--rose)">${fmtFull(totalK)}</div></div>
+      <div class="kpi"><div class="label">Player Damage รวม</div><div class="val" style="color:var(--accent)">${fmt(totalPd)}</div></div>
+      ${isTop ? `<div class="kpi"><div class="label">Building Damage รวม</div><div class="val" style="color:var(--amber)">${fmt(totalBd)}</div></div>` : ''}
+      <div class="kpi"><div class="label">Heal รวม</div><div class="val" style="color:var(--green)">${fmt(totalHeal)}</div></div>
+      <div class="kpi"><div class="label">Revive รวม</div><div class="val" style="color:var(--purple)">${fmtFull(totalRev)}</div></div>
+    </div>
+
+    <div class="top5-grid">
+      ${top5Html('🔥 ตีคนเยอะสุด (Player Dmg)', rows, 'pdmg', r => `${fmt(r.pdmg)} / ${r.k}K`)}
+      ${isTop ? top5Html('🏰 ตีป้อมเยอะสุด (Building Dmg)', rows, 'bdmg', r => fmt(r.bdmg)) : ''}
+      ${top5Html('❄️ CC หนักสุด (Assist)', ccRows, 'a', r => `${r.a}A`, 'HW/Sch/Cl/Gyp')}
+      ${top5Html('💚 ฮีล/ชุบเด่นสุด (Revive)', healRows, 'revive', r => `${r.revive} ชุบ / ${fmt(r.heal)}`, 'High Priest')}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">ตารางผู้เล่น — Myst ${esc(match.label)} (${isTop?'บ้านบน':'บ้านล่าง'})</div>
+        ${subtabs}
+      </div>
+      ${match.note ? `<div class="note-box">ℹ️ ${esc(match.note)}</div>` : ''}
+      <div class="controls">
+        <input type="text" placeholder="🔍 ค้นหาชื่อผู้เล่นหรืออาชีพ..." value="${esc(state.search)}" oninput="state.search=this.value;renderKeepFocus(this)">
+        <select onchange="state.jobFilter=this.value;render()">
+          <option value="">ทุกอาชีพ</option>
+          ${jobsList.map(j => `<option value="${esc(j)}" ${state.jobFilter===j?'selected':''}>${esc(j)}</option>`).join('')}
+        </select>
+        <select onchange="state.roleFilter=this.value;render()">
+          <option value="">ทุกแนวทาง</option>
+          <option value="dps" ${state.roleFilter==='dps'?'selected':''}>ตีคน</option>
+          <option value="siege" ${state.roleFilter==='siege'?'selected':''}>ตีป้อม</option>
+          <option value="hybrid" ${state.roleFilter==='hybrid'?'selected':''}>ตีคน + ตีป้อม / ไฮบริด</option>
+          <option value="cc" ${state.roleFilter==='cc'?'selected':''}>CC / โซน</option>
+          <option value="heal" ${state.roleFilter==='heal'?'selected':''}>ฮีล / ชุบ</option>
+          <option value="tank" ${state.roleFilter==='tank'?'selected':''}>แทงค์ / ยืนชน</option>
+          <option value="sup" ${state.roleFilter==='sup'?'selected':''}>ซัพ / ป่วน</option>
+          <option value="afk" ${state.roleFilter==='afk'?'selected':''}>AFK</option>
+        </select>
+        <button class="btn" onclick="state.compact=!state.compact;render()">${state.compact ? '📋 แสดงคอลัมน์ทั้งหมด (14 ค่า)' : '⚡ โหมดย่อ (K/A/Dmg)'}</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th>
+            ${th('player','Player',false)}
+            ${th('job','Job',false)}
+            ${th('k','K')}
+            ${th('a','A')}
+            ${th('pdmg','Player Dmg')}
+            ${th('bdmg','Building Dmg')}
+            ${!state.compact ? `
+              ${th('heal','Heal')}
+              ${th('endure','Endure')}
+              ${th('deaths','Deaths')}
+              ${th('revive','Revive')}
+              ${th('monster','Mon')}
+              ${th('flag','Flag')}
+              ${th('bkill','Boss K')}
+              ${th('bdmg_boss','Boss Dmg')}
+            ` : ''}
+            <th>แนวทางที่เน้น</th>
+          </tr></thead>
+          <tbody>
+            ${filtered.length === 0 ? `<tr><td colspan="16" class="empty-state">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>` :
+              filtered.map((r, i) => `
+              <tr>
+                <td style="color:var(--muted)">${i+1}</td>
+                <td><strong class="clickable-name" onclick="openPlayer('${esc(r.player).replace(/\\/g,'\\\\')}')">${esc(r.player)}</strong></td>
+                <td><span class="job-cell">${iconImg(r.job,18)} ${esc(r.job)}</span></td>
+                <td class="num">${r.k}</td>
+                <td class="num">${r.a}</td>
+                <td class="num" title="${fmtFull(r.pdmg)}">${state.compact ? fmt(r.pdmg) : fmtFull(r.pdmg)}</td>
+                <td class="num" title="${fmtFull(r.bdmg)}">${state.compact ? fmt(r.bdmg) : fmtFull(r.bdmg)}</td>
+                ${!state.compact ? `
+                  <td class="num">${fmtFull(r.heal)}</td>
+                  <td class="num">${fmtFull(r.endure)}</td>
+                  <td class="num">${r.deaths}</td>
+                  <td class="num">${r.revive}</td>
+                  <td class="num">${r.monster}</td>
+                  <td class="num">${r.flag}</td>
+                  <td class="num">${r.bkill}</td>
+                  <td class="num">${fmtFull(r.bdmg_boss)}</td>
+                ` : ''}
+                <td><span class="role-tag ${r._role.cls}">${esc(r._role.label)}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderPlayers() {
+  const allNames = new Set();
+  for (const m of DATA.matches) {
+    for (const r of m.top) allNames.add(r.player);
+    for (const r of m.bottom) allNames.add(r.player);
+  }
+  const sortedNames = [...allNames].sort((a,b) => a.localeCompare(b));
+  const q = state.playerQuery.trim().toLowerCase();
+
+  let results = [];
+  if (q) {
+    for (const m of DATA.matches) {
+      for (const r of m.top) if (r.player.toLowerCase().includes(q)) results.push({ match: m.opponent, field: 'บ้านบน', isTop: true, ...r });
+      for (const r of m.bottom) if (r.player.toLowerCase().includes(q)) results.push({ match: m.opponent, field: 'บ้านล่าง', isTop: false, ...r });
+    }
+  }
+
+  return `
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">👤 ค้นหาและเปรียบเทียบผู้เล่นข้ามทั้ง 3 แมตช์</div>
+      </div>
+      <div class="controls">
+        <input type="text" list="playerList" placeholder="พิมพ์ชื่อผู้เล่น เช่น ฐานอส, TOMGG, VELDORAA..." value="${esc(state.playerQuery)}" oninput="state.playerQuery=this.value;renderKeepFocus(this)" style="min-width:300px">
+        <datalist id="playerList">
+          ${sortedNames.map(n => `<option value="${esc(n)}">`).join('')}
+        </datalist>
+        <button class="btn" onclick="state.playerQuery='ฐานอส';render()">ฐานอส</button>
+        <button class="btn" onclick="state.playerQuery='TOMGG';render()">TOMGG</button>
+        <button class="btn" onclick="state.playerQuery='ป๋าKenG';render()">ป๋าKenG</button>
+        <button class="btn" onclick="state.playerQuery='VELDORAA';render()">VELDORAA</button>
+        <button class="btn" onclick="state.playerQuery='Amojoe';render()">Amojoe[N!CKY]</button>
+      </div>
+
+      ${!q ? `<div class="empty-state">พิมพ์ชื่อผู้เล่นหรือกดปุ่มตัวอย่างด้านบน เพื่อดูผลงานเปรียบเทียบทั้ง 3 แมตช์</div>` :
+        results.length === 0 ? `<div class="empty-state">ไม่พบผู้เล่นที่ตรงกับ "${esc(state.playerQuery)}"</div>` : `
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>แมตช์</th>
+              <th>สนาม</th>
+              <th>Player</th>
+              <th>Job</th>
+              <th class="num">K</th>
+              <th class="num">A</th>
+              <th class="num">Player Dmg</th>
+              <th class="num">Building Dmg</th>
+              <th class="num">Heal</th>
+              <th class="num">Endure</th>
+              <th class="num">Deaths</th>
+              <th class="num">Revive</th>
+              <th>แนวทาง</th>
+            </tr></thead>
+            <tbody>
+              ${results.map(r => {
+                const role = classifyRole(r, r.isTop);
+                return `<tr>
+                  <td><strong>${esc(r.match)}</strong></td>
+                  <td><span class="pill ${r.isTop?'':'pill-green'}">${r.field}</span></td>
+                  <td><strong>${esc(r.player)}</strong></td>
+                  <td><span class="job-cell">${iconImg(r.job,18)} ${esc(r.job)}</span></td>
+                  <td class="num">${r.k}</td>
+                  <td class="num">${r.a}</td>
+                  <td class="num">${fmtFull(r.pdmg)}</td>
+                  <td class="num">${fmtFull(r.bdmg)}</td>
+                  <td class="num">${fmtFull(r.heal)}</td>
+                  <td class="num">${fmtFull(r.endure)}</td>
+                  <td class="num">${r.deaths}</td>
+                  <td class="num">${r.revive}</td>
+                  <td><span class="role-tag ${role.cls}">${esc(role.label)}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function sortBy(col) {
+  if (state.sortCol === col) {
+    state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+  } else {
+    state.sortCol = col;
+    state.sortDir = (col === 'player' || col === 'job') ? 'asc' : 'desc';
+  }
+  render();
+}
+
+function renderKeepFocus(el) {
+  const pos = el.selectionStart;
+  render();
+  const input = document.querySelector('.controls input[type="text"]');
+  if (input) {
+    input.focus();
+    input.setSelectionRange(pos, pos);
+  }
+}
+
+function render() {
+  renderTabs();
+  const app = document.getElementById('app');
+  if (state.view === 'overview') {
+    app.innerHTML = renderOverview();
+  } else if (state.view === 'players') {
+    app.innerHTML = renderPlayers();
+  } else {
+    const m = DATA.matches.find(x => x.id === state.view);
+    app.innerHTML = m ? renderMatch(m) : renderOverview();
+  }
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1389,7 +1389,7 @@ function openGuildRosterModal(guild, matchId, side = 'top') {
     if (r.bkill > 0) tags.push({ t: `👹 ฆ่าบอส (${r.bkill})`, bg: '#f3e8ff', c: '#6b21a8' });
     if (r.bdmg >= maxBd * 0.25 && r.bdmg > 1e8) tags.push({ t: '🏰 ตีป้อม', bg: '#fdf0b8', c: '#6e4b00' });
     if ((r.pdmg >= 10e6 && r.k >= 20) || (r.k >= maxK * 0.35 && r.k >= 8) || (isBurstJob && r.k >= 5 && r.pdmg >= 3e6)) tags.push({ t: '⚔️ ตีคน', bg: '#fde2e6', c: '#a61e34' });
-    else if (r.pdmg >= maxPd * 0.35 && r.pdmg > 2e6) tags.push({ t: '🔥 ดาเมจ', bg: '#dbeeff', c: '#11548a' });
+    else if (((isSupportJob || isHealJob) && r.k >= 10) || (r.pdmg >= maxPd * 0.35 && r.pdmg > 2e6)) tags.push({ t: '🔥 มีดาเมจ', bg: '#dbeeff', c: '#11548a' });
     if ((r.heal >= maxH * 0.25 && r.heal > 1e6) || r.revive >= 5) tags.push({ t: '💚 ฮีล/ชุบ', bg: '#e6f6ee', c: '#1f8b5f' });
     if (r.endure >= maxE * 0.5 && r.endure > 5e6 && !isHealJob) tags.push({ t: '🛡️ ยืนแทงค์', bg: '#efe9dd', c: '#4a3d2d' });
     if (r.a >= maxA * 0.4 && r.k < Math.max(5, r.a * 0.2)) tags.push({ t: '🎯 CC/ซัพ', bg: '#ede9fe', c: '#4c1d95' });

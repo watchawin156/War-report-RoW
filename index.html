@@ -1387,7 +1387,8 @@ function openGuildRosterModal(guild, matchId, side = 'top') {
 
     // Primary stat-based strengths
     if (r.bkill > 0) tags.push({ t: `👹 ฆ่าบอส (${r.bkill})`, bg: '#f3e8ff', c: '#6b21a8' });
-    if (r.bdmg >= maxBd * 0.25 && r.bdmg > 1e8) tags.push({ t: '🏰 ตีป้อม', bg: '#fdf0b8', c: '#6e4b00' });
+    if (r.bdmg >= 10e9) tags.push({ t: '🏰 ตีป้อมแรง', bg: '#f5d061', c: '#4d3200' });
+    else if (r.bdmg >= 4e9 || (r.bdmg >= maxBd * 0.25 && r.bdmg > 1e8)) tags.push({ t: '🏰 ตีป้อม', bg: '#fdf0b8', c: '#6e4b00' });
     if ((r.pdmg >= 10e6 && r.k >= 20) || (r.k >= maxK * 0.35 && r.k >= 8) || (isBurstJob && r.k >= 5 && r.pdmg >= 3e6)) tags.push({ t: '⚔️ ตีคน', bg: '#fde2e6', c: '#a61e34' });
     else if (((isSupportJob || isHealJob) && r.k >= 10) || (r.pdmg >= maxPd * 0.35 && r.pdmg > 2e6)) tags.push({ t: '🔥 มีดาเมจ', bg: '#dbeeff', c: '#11548a' });
     if ((r.heal >= maxH * 0.25 && r.heal > 1e6) || r.revive >= 5) tags.push({ t: '💚 ฮีล/ชุบ', bg: '#e6f6ee', c: '#1f8b5f' });

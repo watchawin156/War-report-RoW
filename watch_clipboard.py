@@ -92,6 +92,21 @@ def main():
     print("  RoW Guild War Clipboard Watcher (RUNNING...)")
     print(f"  Output: {DATA_JS}")
     print("  Usage:  Click 'Export Main' / 'Export Sub' in game!")
+    stages = [
+        ("1", "r64", "Round 64"),
+        ("2", "r16", "Round 16"),
+        ("3", "quota", "World Quota"),
+        ("4", "world_group", "World Group"),
+        ("5", "world_ko", "World Knockout"),
+        ("6", "world_final", "World Final"),
+    ]
+    print("  Select Stage:")
+    for num, sid, label in stages:
+        print(f"    [{num}] {label} ({sid})")
+    choice = input("  Enter number (1-6, default=1): ").strip() or "1"
+    stage_map = {num: (sid, label) for num, sid, label in stages}
+    stage_id, stage_label = stage_map.get(choice, ("r64", "Round 64"))
+    print(f"  Active Stage: [{stage_label}] ({stage_id})")
     print("  Stop:   Press Ctrl+C or close this window")
     print("=" * 60)
 
@@ -112,14 +127,14 @@ def main():
                             guilds.append(r["guild"])
                     if len(rows) >= 2 and len(guilds) >= 2:
                         g1, g2 = guilds[0], guilds[1]
-                        key = pair_key(g1, g2)
+                        key = f"{stage_id}::{pair_key(g1, g2)}"
                         is_top = sum(r["bdmg"] for r in rows) > 0
                         field_name = "บ้านบน (Main)" if is_top else "บ้านล่าง (Sub)"
 
                         data = load_data()
-                        existing_keys = {pair_key(m["guilds"][0], m["guilds"][1]) for m in data["matches"]}
+                        existing_keys = {f"{m.get('stage','r64')}::{pair_key(m['guilds'][0], m['guilds'][1])}" for m in data["matches"]}
                         if key in existing_keys:
-                            print(f"[SKIP DUPLICATE] {g1} vs {g2} [{field_name}] (already in data.js)")
+                            print(f"[SKIP DUPLICATE] [{stage_label}] {g1} vs {g2} [{field_name}] (already in data.js)")
                             beep(350, 150)
                         else:
                             if key not in pending:
@@ -131,9 +146,10 @@ def main():
 
                             p = pending[key]
                             if p["top"] is not None and p["bottom"] is not None:
-                                match_id = f"{norm_guild(g1)}_{norm_guild(g2)}_{int(time.time())}"
+                                match_id = f"{stage_id}_{norm_guild(g1)}_{norm_guild(g2)}_{int(time.time())}"
                                 data["matches"].append({
                                     "id": match_id,
+                                    "stage": stage_id,
                                     "title": f"{p['guilds'][0]} vs {p['guilds'][1]}",
                                     "guilds": p["guilds"],
                                     "top": p["top"],
@@ -144,7 +160,7 @@ def main():
                                         data["guilds"].append(g)
                                         data["guildColors"][g] = PALETTE[len(data["guilds"]) % len(PALETTE)]
                                 save_data(data)
-                                print(f"[SAVED] {p['guilds'][0]} vs {p['guilds'][1]} (TOP {len(p['top'])} / BOT {len(p['bottom'])}) -> data.js")
+                                print(f"[SAVED] [{stage_label}] {p['guilds'][0]} vs {p['guilds'][1]} (TOP {len(p['top'])} / BOT {len(p['bottom'])}) -> data.js")
                                 beep(1046, 120)
                                 beep(1318, 180)
                                 del pending[key]
